@@ -1,0 +1,11 @@
+html[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --input: #ffffff;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #047857;
+  --on-accent: #ffffff;
+  --glow: rgba(4, 120, 87, 0.10);
+}

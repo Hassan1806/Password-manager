@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "./dark.css";
+@import "./light.css";
+
+.positionContainer {
+  @apply px-40 py-5 mx-auto;
+}
+
+:root {
+  --green-toast-loading-bar: #00c951;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 700ms ease,
+    color 700ms ease,
+    border-color 700ms ease,
+    fill 700ms ease,
+    stroke 700ms ease !important;
+}
+
+html.theme-transition .app-shell {
+  transition: background-color 700ms ease,
+    background-image 700ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after,
+  html.theme-transition .app-shell {
+    transition: none !important;
+  }
+}
