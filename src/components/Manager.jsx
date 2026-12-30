@@ -197,7 +197,7 @@ const Manager = () => {
           <div className="space-y-6">
             <div>
               <label htmlFor="weburl" className="block mb-2 text-sm font-medium text-[var(--text)]">
-                Website URL
+                Website URL <span className="required-marker" aria-hidden="true">*</span>
               </label>
               <input
                 value={form.site}
@@ -214,7 +214,7 @@ const Manager = () => {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div>
                 <label htmlFor="username" className="block mb-2 text-sm font-medium text-[var(--text)]">
-                  Username
+                  Username <span className="required-marker" aria-hidden="true">*</span>
                 </label>
                 <input
                   value={form.username}
@@ -230,7 +230,7 @@ const Manager = () => {
 
               <div>
                 <label htmlFor="passwd" className="block mb-2 text-sm font-medium text-[var(--text)]">
-                  Password
+                  Password <span className="required-marker" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
                   <input

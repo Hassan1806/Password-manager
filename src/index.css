@@ -22,24 +22,84 @@ html.theme-transition,
 html.theme-transition *,
 html.theme-transition *::before,
 html.theme-transition *::after {
-  transition: background-color 700ms ease,
-    color 700ms ease,
-    border-color 700ms ease,
-    fill 700ms ease,
-    stroke 700ms ease !important;
+  transition: background-color 800ms ease,
+    color 800ms ease,
+    border-color 800ms ease,
+    fill 800ms ease,
+    stroke 800ms ease !important;
 }
 
 html.theme-transition .app-shell {
-  transition: background-color 700ms ease,
-    background-image 700ms ease !important;
+  transition: background-color 800ms ease,
+    background-image 800ms ease !important;
+}
+
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-color: var(--theme-transition-color, transparent);
+  opacity: 0;
+}
+
+html.theme-transition::before {
+  animation: theme-crossfade 800ms ease-out forwards;
+}
+
+@keyframes theme-crossfade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.required-marker {
+  margin-left: 0.25rem;
+  color: #ef4444;
+}
+
+@keyframes password-requirement-icon {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.password-requirement-icon {
+  animation: password-requirement-icon 220ms ease-out;
+}
+
+.recaptcha-container > div {
+  flex: 0 0 304px;
+}
+
+.recaptcha-container[data-theme="dark"] > div {
+  filter: brightness(0.7);
+}
+
+@media (max-width: 380px) {
+  .recaptcha-container {
+    height: 67px;
+  }
+
+  .recaptcha-container > div {
+    transform: scale(0.85);
+    transform-origin: top center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.theme-transition,
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after,
-  html.theme-transition .app-shell {
-    transition: none !important;
+  .password-requirement-icon {
+    animation: none;
   }
 }

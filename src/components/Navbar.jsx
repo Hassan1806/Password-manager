@@ -1,22 +1,33 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Navbar = () => {
+const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
+  const transitionTimeout = useRef(null);
   const navigate = useNavigate();
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     const root = document.documentElement;
 
+    if (transitionTimeout.current !== null) {
+      window.clearTimeout(transitionTimeout.current);
+    }
+
+    root.classList.remove('theme-transition');
+    root.style.setProperty('--theme-transition-color', getComputedStyle(root).getPropertyValue('--bg').trim());
+    void root.offsetWidth;
     root.classList.add('theme-transition');
     root.dataset.theme = nextTheme;
     localStorage.setItem('passop-theme', nextTheme);
     setTheme(nextTheme);
+    window.dispatchEvent(new Event('passop-theme-change'));
 
-    window.setTimeout(() => {
+    transitionTimeout.current = window.setTimeout(() => {
       root.classList.remove('theme-transition');
-    }, 700);
+      root.style.removeProperty('--theme-transition-color');
+      transitionTimeout.current = null;
+    }, 800);
   };
 
   const handleLogout = async () => {
@@ -26,6 +37,7 @@ const Navbar = () => {
         credentials: 'include'
       });
       if (res.ok) {
+        setIsLoggedIn(false);
         navigate('/login');
       } else {
         console.error('Logout failed');
@@ -73,18 +85,20 @@ const Navbar = () => {
             GitHub
           </a>
 
-          <button
-            onClick={handleLogout}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            title="Logout"
-            aria-label="Logout"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
+          {isLoggedIn && (
+            <button
+              onClick={handleLogout}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              title="Logout"
+              aria-label="Logout"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          )}
         </div>
       </nav>
     </header>

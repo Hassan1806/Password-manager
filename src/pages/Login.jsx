@@ -1,16 +1,27 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { Link, useNavigate } from "react-router-dom"
 
 const Login = ({ setIsLoggedIn }) => {
   const [captchaValue, setCaptchaValue] = useState(null)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    const handleThemeChange = () => {
+      setTheme(document.documentElement.dataset.theme || 'dark')
+      setCaptchaValue(null)
+    }
+
+    window.addEventListener('passop-theme-change', handleThemeChange)
+    return () => window.removeEventListener('passop-theme-change', handleThemeChange)
+  }, [])
 
   const handleLogin = async () => {
     if (!captchaValue) return
@@ -60,12 +71,13 @@ const Login = ({ setIsLoggedIn }) => {
         <div className="space-y-5">
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--text)]" htmlFor="email">
-              Email
+              Email <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <input
               className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-3 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
               type="email"
               id="email"
+              required
               placeholder="you@example.com"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -74,13 +86,14 @@ const Login = ({ setIsLoggedIn }) => {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--text)]" htmlFor="password">
-              Password
+              Password <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <input
                 className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-3 pr-12 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
                 type={showPassword ? "text" : "password"}
                 id="password"
+                required
                 placeholder="Enter your password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
@@ -100,11 +113,12 @@ const Login = ({ setIsLoggedIn }) => {
             </div>
           </div>
 
-          <div className="overflow-x-auto pb-1">
+          <div className="recaptcha-container flex justify-center overflow-hidden" data-theme={theme}>
             <ReCAPTCHA
+              key={theme}
               sitekey={"6LcRb5MrAAAAALRKAj1m20GNvlkR3-MxT8bZu0Pc"}
               onChange={(value) => setCaptchaValue(value)}
-              theme="dark"
+              theme={theme}
             />
           </div>
 

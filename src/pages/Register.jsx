@@ -1,10 +1,11 @@
-import React, { useState } from 'react'
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
+import React, { useEffect, useState } from 'react'
+import { FaCheck, FaEye, FaEyeSlash, FaTimes } from 'react-icons/fa'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { Link, useNavigate } from "react-router-dom"
 
 const Register = () => {
   const [captchaValue, setCaptchaValue] = useState(null)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark')
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -13,8 +14,26 @@ const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
+  const passwordRequirements = [
+    { label: 'At least 8 characters', met: password.length >= 8 },
+    { label: 'At least 1 number', met: /\d/.test(password) },
+    { label: 'At least 1 capital letter', met: /[A-Z]/.test(password) },
+    { label: 'At least 1 special character', met: /[^A-Za-z0-9]/.test(password) }
+  ]
+  const isPasswordValid = passwordRequirements.every(requirement => requirement.met)
+
+  useEffect(() => {
+    const handleThemeChange = () => {
+      setTheme(document.documentElement.dataset.theme || 'dark')
+      setCaptchaValue(null)
+    }
+
+    window.addEventListener('passop-theme-change', handleThemeChange)
+    return () => window.removeEventListener('passop-theme-change', handleThemeChange)
+  }, [])
+
   const handleRegister = async () => {
-    if (!captchaValue) return
+    if (!captchaValue || !isPasswordValid) return
     setLoading(true)
     setError('')
 
@@ -60,12 +79,13 @@ const [showPassword, setShowPassword] = useState(false)
         <div className="space-y-5">
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--text)]" htmlFor="username">
-              Username
+              Username <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <input
               className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-3 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
               type="text"
               id="username"
+              required
               placeholder="Choose a username"
               value={username}
               onChange={e => setUsername(e.target.value)}
@@ -74,12 +94,13 @@ const [showPassword, setShowPassword] = useState(false)
 
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--text)]" htmlFor="email">
-              Email
+              Email <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <input
               className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-3 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
               type="email"
               id="email"
+              required
               placeholder="you@example.com"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -88,13 +109,14 @@ const [showPassword, setShowPassword] = useState(false)
 
           <div>
             <label className="mb-2 block text-sm font-medium text-[var(--text)]" htmlFor="password">
-              Password
+              Password <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <div className="relative">
               <input
                 className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-3 pr-12 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]"
                 type={showPassword ? "text" : "password"}
                 id="password"
+                required
                 placeholder="Create a password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
@@ -112,19 +134,39 @@ const [showPassword, setShowPassword] = useState(false)
                 )}
               </button>
             </div>
+            <ul className="mt-3 space-y-2 text-sm" aria-label="Password requirements">
+              {passwordRequirements.map(({ label, met }) => (
+                <li
+                  key={label}
+                  className={`flex items-center gap-2 transition-colors duration-300 ${
+                    met ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                  }`}
+                >
+                  <span
+                    key={met ? 'met' : 'unmet'}
+                    className="password-requirement-icon inline-flex shrink-0"
+                    aria-hidden="true"
+                  >
+                    {met ? <FaCheck /> : <FaTimes />}
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="overflow-x-auto pb-1">
+          <div className="recaptcha-container flex justify-center overflow-hidden" data-theme={theme}>
             <ReCAPTCHA
+              key={theme}
               sitekey={"6LcRb5MrAAAAALRKAj1m20GNvlkR3-MxT8bZu0Pc"}
               onChange={(value) => setCaptchaValue(value)}
-              theme="dark"
+              theme={theme}
             />
           </div>
 
           <button
             onClick={handleRegister}
-            disabled={!captchaValue || loading}
+            disabled={!captchaValue || !isPasswordValid || loading}
             className="h-11 w-full rounded-lg bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--on-accent)] transition hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? 'Registering...' : 'Register'}

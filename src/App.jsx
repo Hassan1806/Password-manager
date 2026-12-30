@@ -44,7 +44,7 @@ function App() {
   return (
     <div className="app-shell min-h-screen flex flex-col bg-[var(--bg)] [background-image:radial-gradient(ellipse_at_top,_var(--glow),_transparent_55%)] text-[var(--text)]">
       <BrowserRouter>
-        <Navbar />
+        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-8 md:px-6 md:py-12">
           <Routes>
             <Route path="/" element={<Navigate to="/login" />} />
