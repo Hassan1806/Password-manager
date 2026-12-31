@@ -2,12 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import { Bounce } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { generatePassword as createPassword } from '../utils/passwordGenerator';
 
 const Manager = () => {
   const [form, setform] = useState({ site: '', username: '', password: '' });
   const [passwordArray, setpasswordArray] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [passwordLength, setPasswordLength] = useState(16);
+  const [includeNumbers, setIncludeNumbers] = useState(true);
+  const [includeSymbols, setIncludeSymbols] = useState(true);
 
   // Fetch passwords from MongoDB on load
   useEffect(() => {
@@ -95,13 +99,21 @@ const Manager = () => {
   };
 
   const ShowPassword = () => {
-    const passwordd = document.getElementById('passwd');
-    if (passwordd.type === 'password') {
-      passwordd.type = 'text';
-    } else {
-      passwordd.type = 'password';
+    setPasswordVisible(visible => !visible);
+  };
+
+  const handleGeneratePassword = () => {
+    try {
+      const password = createPassword({
+        length: passwordLength,
+        includeNumbers,
+        includeSymbols
+      });
+      setform(currentForm => ({ ...currentForm, password }));
+      setPasswordVisible(true);
+    } catch (error) {
+      toast.error(error.message || 'Unable to generate a secure password', { theme: 'dark' });
     }
-    setPasswordVisible(!passwordVisible);
   };
 
   const copyText = (text) => {
@@ -236,7 +248,7 @@ const Manager = () => {
                   <input
                     value={form.password}
                     onChange={handleChange}
-                    type="password"
+                    type={passwordVisible ? 'text' : 'password'}
                     required
                     name="password"
                     id="passwd"
@@ -260,6 +272,49 @@ const Manager = () => {
                       </svg>
                     )}
                   </button>
+                </div>
+                <div className="mt-4 space-y-4 rounded-lg border border-[var(--border)] bg-[var(--input)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label htmlFor="password-length" className="text-sm font-medium text-[var(--text)]">
+                      Length: {passwordLength}
+                    </label>
+                    <input
+                      id="password-length"
+                      type="range"
+                      min="12"
+                      max="32"
+                      value={passwordLength}
+                      onChange={event => setPasswordLength(Number(event.target.value))}
+                      className="w-full accent-[var(--accent)] sm:w-40"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <label className="flex items-center gap-2 text-sm text-[var(--text)]">
+                      <input
+                        type="checkbox"
+                        checked={includeNumbers}
+                        onChange={event => setIncludeNumbers(event.target.checked)}
+                        className="accent-[var(--accent)]"
+                      />
+                      Numbers
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-[var(--text)]">
+                      <input
+                        type="checkbox"
+                        checked={includeSymbols}
+                        onChange={event => setIncludeSymbols(event.target.checked)}
+                        className="accent-[var(--accent)]"
+                      />
+                      Symbols
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleGeneratePassword}
+                      className="ml-auto inline-flex h-9 items-center justify-center rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      Generate
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
