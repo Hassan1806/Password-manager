@@ -12,7 +12,7 @@ function App() {
   const [loading, setLoading] = useState(true) // wait for auth check
 
   useEffect(() => {
-    // Ask backend if user is logged in (checks cookie)
+    // Asks backend if user is logged in (checks cookie)
     const checkAuth = async () => {
       try {
         const res = await fetch('http://localhost:3000/api/me', {

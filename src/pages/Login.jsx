@@ -63,7 +63,7 @@ const Login = ({ setIsLoggedIn }) => {
         </div>
 
         {error && (
-          <p role="alert" className="mb-5 rounded-lg border border-[var(--accent)] bg-[var(--accent)]/10 px-3 py-2 text-sm text-[var(--accent)]">
+          <p role="alert" className="mb-5 rounded-lg border border-red-500 bg-red-500/10 px-3 py-2 text-sm text-red-500">
             {error}
           </p>
         )}
