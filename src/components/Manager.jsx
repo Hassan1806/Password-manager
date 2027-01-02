@@ -333,7 +333,7 @@ const Manager = () => {
           </div>
         </section>
 
-        <section>
+        <section className="password-list">
           {passwordArray.length === 0 ? (
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center">
               <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mx-auto text-[var(--muted)]">
